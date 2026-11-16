@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # The Last Train - Programming Fundamentals Project (Procedural / No Structs)
 
 CS-1002: Programming Fundamentals (AI & DS)
@@ -16,3 +17,7 @@ This project strictly follows primitive procedural programming concepts:
 g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
 ./last_train
 ```
+=======
+# PF-Final-Project
+FAST NUCES Programming Fundamentals Final Project Semister 1, THE LAST TRAIN
+>>>>>>> 2c270b70e383c30433e0e0d996b76d20a872ecdd
