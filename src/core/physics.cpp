@@ -20,7 +20,7 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
 
     // Same floor,
     if(fromF == toF){
-        if(abs(fromR - toR) == 1) {
+        if(abs(fromR - toR) == 1){
             int left = min(fromR, toR);
             char c = horizontalConn[fromF - 1][left - 1];
             if(c == CONN_DOOR || c == CONN_WINDOW || c == CONN_LOCKED_DOOR){//check for master key.
@@ -32,10 +32,10 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
     }
 
     // Staircases S1 F1-R1<->F2-R1, S2 F2-R1<->F3-R1, S3 F4-R1<->F5-R1
-    if(fromR == 1 && toR == 1) {
+    if(fromR == 1 && toR == 1){
         int lo = min(fromF, toF);
         int hi = max(fromF, toF);
-        if((lo == 1 && hi == 2) || (lo == 2 && hi == 3) || (lo == 4 && hi == 5)) {
+        if((lo == 1 && hi == 2) || (lo == 2 && hi == 3) || (lo == 4 && hi == 5)){
             outConnType = CONN_STAIR;
             return true;
         }
@@ -43,13 +43,13 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
 
     // Lift 1 floors 1 and 2, rooms R2/R3 on both
     if(((fromF == 1 && toF == 2) || (fromF == 2 && toF == 1)) &&
-        (fromR == 2 || fromR == 3) && (toR == 2 || toR == 3)) {
+        (fromR == 2 || fromR == 3) && (toR == 2 || toR == 3)){
         outConnType = CONN_LIFT1;
         return true;
     }
 
     // Lift 2 F2-R4, F4-R4, F5-R4 (bypasses floor 3)
-    if(isLift2Room(fromF, fromR) && isLift2Room(toF, toR)) {
+    if(isLift2Room(fromF, fromR) && isLift2Room(toF, toR)){
         outConnType = CONN_LIFT2;
         return true;
     }
@@ -61,7 +61,7 @@ bool canTraverse(int targetFloor, int targetRoom, char connType,
                  int emergencyTripsLeft, bool lift2Operational){
     if(targetFloor < 1 || targetFloor > NUM_FLOORS) return false;
     if(targetRoom < 1 || targetRoom > ROOMS_PER_FLOOR) return false;
-    switch (connType){
+    switch(connType){
         case CONN_DOOR:
         case CONN_WINDOW:
         case CONN_STAIR:
