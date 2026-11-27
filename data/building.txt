@@ -43,4 +43,4 @@ $ = Emergency Access Card
 7 = Clue Digit 7
 ^ = Cabinet / Train Key
 @ = Cat Carrier 
-& = Observation Token 
+& = Observation Token

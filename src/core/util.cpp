@@ -31,9 +31,18 @@ void trimWhitespace(char* str) {
     }
 }
 
-bool stringEquals(const char* a, const char* b) {
-    if (a == nullptr || b == nullptr) return false;
+bool stringEquals(const char* a, const char* b){
+    if(a == nullptr || b == nullptr) return false;
     return strcmp(a, b) == 0;
+}
+bool stringEqualsIgnoreCase(const char* a, const char* b){
+    if(a == nullptr || b == nullptr) return false;
+    int i = 0;
+    while(a[i] != '\0' && b[i] != '\0') {
+        if(tolower(a[i]) != tolower(b[i])) return false;
+        i++;
+    }
+    return a[i] == '\0' && b[i] == '\0';
 }
 
 

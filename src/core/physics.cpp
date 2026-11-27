@@ -1,6 +1,9 @@
 #include "physics.h"
 #include "util.h"
 #include "config.h"
+#include <algorithm>
+#include <cstdlib>
+using namespace std;
 
 // Movement validation and resource adjustments without structures
 
