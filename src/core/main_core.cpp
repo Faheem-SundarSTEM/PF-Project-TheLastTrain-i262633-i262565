@@ -3,7 +3,7 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include <iostream>
-
+using namespace std;
 int main() {
     // Player State Primitives
     int playerFloor = 1;
@@ -38,13 +38,30 @@ int main() {
         return 1;
     }
 
+    std::cout << "Horizontal Connections:\n";
+    for (int f = 0; f < NUM_FLOORS; ++f) {
+        for (int r = 0; r < ROOMS_PER_FLOOR - 1; ++r) {
+            std::cout << horizontalConn[f][r] << ' ';
+        }
+        std::cout << '\n';
+    }
+    cout << "Room Entities:\n";
+    for (int f = 0; f < NUM_FLOORS; ++f) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; ++ r) {
+            std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": ";
+            for (int e = 0; e < entityCounts[f][r]; ++e) {
+                std::cout << roomEntities[f][r][e] << ' ';
+            }
+            std::cout << '\n';
+        }
+    }
     std::cout << "===========================================\n";
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
     std::cout << "===========================================\n";
 
-    runSimulation(playerFloor, playerRoom, energy, time, score,
-                  inventory, inventoryCount, objectives, emergencyTripsLeft,
-                  horizontalConn, roomEntities, entityCounts);
+    // runSimulation(playerFloor, playerRoom, energy, time, score,
+                //   inventory, inventoryCount, objectives, emergencyTripsLeft,
+                //   horizontalConn, roomEntities, entityCounts);
 
     return 0;
 }

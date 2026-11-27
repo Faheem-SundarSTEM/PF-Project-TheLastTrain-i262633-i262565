@@ -7,5 +7,6 @@ void trimWhitespace(char* str);
 bool stringEquals(const char* a, const char* b);
 void printHeader(const char* title);
 void clearScreen();
+bool stringEqualsIgnoreCase(const char* a, const char* b);
 
 #endif // UTIL_H

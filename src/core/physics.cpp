@@ -1,4 +1,5 @@
 #include "physics.h"
+#include "switches.h"
 #include "util.h"
 #include "config.h"
 #include <algorithm>
@@ -119,8 +120,4 @@ void applyScoreDelta(int& score, int deltaScore){
     score += deltaScore;
     // score = clampInt(score, 0, MAX_SCORE);
 }
-bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
-                         const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                         char& outConnType){
-
-}                  
+           

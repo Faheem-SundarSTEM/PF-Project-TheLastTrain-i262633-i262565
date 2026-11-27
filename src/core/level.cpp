@@ -93,7 +93,7 @@ bool loadInitialState(const char* filename,int& playerFloor, int& playerRoom,
 
     char line[MAX_LINE_LEN];
     while(file.good()){
-        getline(file, line);
+        file.getline(line, MAX_LINE_LEN);
         trimWhitespace(line);
         char* colon = strchr(line, ':');
         if(colon == nullptr) continue;//skip lines with no colon
@@ -107,7 +107,7 @@ bool loadInitialState(const char* filename,int& playerFloor, int& playerRoom,
         if(stringEquals(key, "START_ROOM")){
             if (!stringEquals(val, "PLAYER_SELECTS")){
                 int f = 0, r = 0;
-                if (!parseRoomToken(val, f, r)) return false;
+                // if (!parseRoomToken(val, f, r)) return false;
                 playerFloor = f;
                 playerRoom = r;
             }
