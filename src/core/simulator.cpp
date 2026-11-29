@@ -89,11 +89,11 @@ bool handleCollectCommand(char itemSymbol, int currentFloor, int currentRoom,
     for(int e = 0; e < entityCount; e++){
         if(roomEntities[f][r][e] == itemSymbol) { index = e; break; }
     }
-    if (index < 0) {
+    if (index < 0){
         cout << "  Rejected: there is no such item here.\n";
         return false;
     }
-    bool collectible = (itemSymbol == ENT_MASTER_KEY || itemSymbol == ENT_ENERGY_PACK || itemSymbol == ENT_EMERGENCY_TOOLKIT || itemSymbol == ENT_FUSE ||
+    bool collectible =(itemSymbol == ENT_MASTER_KEY || itemSymbol == ENT_ENERGY_PACK || itemSymbol == ENT_EMERGENCY_TOOLKIT || itemSymbol == ENT_FUSE ||
                         itemSymbol == ENT_LIFT_PASS || itemSymbol == ENT_MEDICAL_KIT || itemSymbol == ENT_EMERGENCY_CARD || itemSymbol == ENT_CAT_CARRIER ||
                         itemSymbol == ENT_OBSERVATION_TOKEN);
     if(!collectible){
