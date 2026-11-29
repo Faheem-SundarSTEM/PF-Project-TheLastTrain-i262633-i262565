@@ -18,10 +18,9 @@ const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
     if (filename == nullptr) return false;
     if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) return false;
 
-    for (int f = 0; f < NUM_FLOORS; f++) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
-            if (entityCounts[f][r] < 0 ||
-                entityCounts[f][r] > MAX_ENTITIES_PER_ROOM) {
+    for (int f = 0; f < NUM_FLOORS; f++){
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++){
+            if (entityCounts[f][r] < 0 || entityCounts[f][r] > MAX_ENTITIES_PER_ROOM){
                 return false;
             }
         }

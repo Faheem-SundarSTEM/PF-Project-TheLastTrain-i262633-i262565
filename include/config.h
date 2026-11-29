@@ -7,15 +7,15 @@ const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
 // --- Relative file paths ---
 const char* const MAP_FILE_PATH     = "./data/building.txt";
-const char* const INIT_FILE_PATH    = "./data/initial-state.txt";
+const char* const INIT_FILE_PATH    = "./data/initial-state-winnable.txt";
 const char* const SAVE_FILE_PATH    = "./out/savegame.txt";
 const char* const SUMMARY_FILE_PATH = "./out/game_summary.txt";
 
 // --- Resource Pools ---
 const int MAX_ENERGY = 100;
-const int MAX_TIME = 50;
+const int MAX_TIME = 100;
 const int INITIAL_ENERGY = 100;
-const int INITIAL_TIME = 50;
+const int INITIAL_TIME = 100;
 const int INITIAL_SCORE = 0;
 
 // --- Inventory & Array Capacities ---
