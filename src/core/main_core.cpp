@@ -55,13 +55,21 @@ int main() {
             std::cout << '\n';
         }
     }
+    cout << "test entityCounts:\n";
+    for (int f = 0; f < NUM_FLOORS; ++f) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
+            std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": " << entityCounts[f][r] << '\n';
+        }
+    }
     std::cout << "===========================================\n";
     std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
     std::cout << "===========================================\n";
 
-    // runSimulation(playerFloor, playerRoom, energy, time, score,
-                //   inventory, inventoryCount, objectives, emergencyTripsLeft,
-                //   horizontalConn, roomEntities, entityCounts);
+    runSimulation(playerFloor, playerRoom, energy, time, score,
+                  inventory, inventoryCount, objectives, emergencyTripsLeft,
+                  horizontalConn, roomEntities, entityCounts);
+    
+    
 
     return 0;
 }
