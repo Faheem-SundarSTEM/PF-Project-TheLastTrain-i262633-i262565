@@ -297,3 +297,35 @@ bool loadBuildingMap(const char* filename,char horizontalConn[NUM_FLOORS][ROOMS_
     return true;
 }
 
+// ---------- reachability ----------
+
+bool validateStartingRoom(int startFloor, int startRoom,
+                          const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]) {
+    if (startFloor < 1 || startFloor > NUM_FLOORS) return false;
+    if (startRoom < 1 || startRoom > ROOMS_PER_FLOOR) return false;
+
+    // Breadth-first search over the static graph (locks / lift power ignored).
+    bool visited[NUM_FLOORS][ROOMS_PER_FLOOR] = { { false } };
+    int queueF[TOTAL_ROOMS];
+    int queueR[TOTAL_ROOMS];
+    int head = 0, tail = 0, reached = 0;
+    queueF[tail] = startFloor; queueR[tail] = startRoom; tail++;
+    visited[startFloor - 1][startRoom - 1] = true;
+
+    while (head < tail) {
+        int f = queueF[head];
+        int r = queueR[head];
+        head++;
+        reached++;
+        for (int tf = 1; tf <= NUM_FLOORS; tf++) {
+            for (int tr = 1; tr <= ROOMS_PER_FLOOR; tr++) {
+                char type = CONN_NONE;
+                if (visited[tf - 1][tr - 1]) continue;
+                if (!isDirectlyConnected(f, r, tf, tr, horizontalConn, type)) continue;
+                visited[tf - 1][tr - 1] = true;
+                if (tail < TOTAL_ROOMS) { queueF[tail] = tf; queueR[tail] = tr; tail++; }
+            }
+        }
+    }
+    return reached == TOTAL_ROOMS;
+}

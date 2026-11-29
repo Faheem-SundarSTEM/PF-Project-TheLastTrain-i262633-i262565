@@ -11,5 +11,6 @@ bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventor
 bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                              bool objectives[NUM_OBJECTIVES], int& score);
 bool verifyCabinetCode(const char* enteredCode, const bool objectives[NUM_OBJECTIVES]);
+bool isLift2Operational(const bool objectives[NUM_OBJECTIVES]);
 
 #endif // SWITCHES_H

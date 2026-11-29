@@ -28,42 +28,42 @@ int main() {
     const char* initStateFile = "data/initial-state.txt";
 
     if (!loadBuildingMap(mapFile, horizontalConn, roomEntities, entityCounts)) {
-        std::cerr << "Error: Could not load " << mapFile << "\n";
+        cerr << "Error: Could not load " << mapFile << "\n";
         return 1;
     }
 
     if (!loadInitialState(initStateFile, playerFloor, playerRoom, energy, time, score,
                           inventory, inventoryCount, objectives, emergencyTripsLeft)) {
-        std::cerr << "Error: Could not load " << initStateFile << "\n";
+        cerr << "Error: Could not load " << initStateFile << "\n";
         return 1;
     }
 
-    std::cout << "Horizontal Connections:\n";
-    for (int f = 0; f < NUM_FLOORS; ++f) {
-        for (int r = 0; r < ROOMS_PER_FLOOR - 1; ++r) {
-            std::cout << horizontalConn[f][r] << ' ';
-        }
-        std::cout << '\n';
-    }
-    cout << "Room Entities:\n";
-    for (int f = 0; f < NUM_FLOORS; ++f) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; ++ r) {
-            std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": ";
-            for (int e = 0; e < entityCounts[f][r]; ++e) {
-                std::cout << roomEntities[f][r][e] << ' ';
-            }
-            std::cout << '\n';
-        }
-    }
-    cout << "test entityCounts:\n";
-    for (int f = 0; f < NUM_FLOORS; ++f) {
-        for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
-            std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": " << entityCounts[f][r] << '\n';
-        }
-    }
-    std::cout << "===========================================\n";
-    std::cout << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
-    std::cout << "===========================================\n";
+    // std::cout << "Horizontal Connections:\n";
+    // for (int f = 0; f < NUM_FLOORS; ++f) {
+    //     for (int r = 0; r < ROOMS_PER_FLOOR - 1; ++r) {
+    //         std::cout << horizontalConn[f][r] << ' ';
+    //     }
+    //     std::cout << '\n';
+    // }
+    // cout << "Room Entities:\n";
+    // for (int f = 0; f < NUM_FLOORS; ++f) {
+    //     for (int r = 0; r < ROOMS_PER_FLOOR; ++ r) {
+    //         std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": ";
+    //         for (int e = 0; e < entityCounts[f][r]; ++e) {
+    //             std::cout << roomEntities[f][r][e] << ' ';
+    //         }
+    //         std::cout << '\n';
+    //     }
+    // }
+    // cout << "test entityCounts:\n";
+    // for (int f = 0; f < NUM_FLOORS; ++f) {
+    //     for (int r = 0; r < ROOMS_PER_FLOOR; ++r) {
+    //         std::cout << "Floor " << (f + 1) << ", Room " << (r + 1) << ": " << entityCounts[f][r] << '\n';
+    //     }
+    // }
+    cerr << "===========================================\n";
+    cerr << " THE LAST TRAIN - SIMULATION INITIALIZED   \n";
+    cerr << "===========================================\n";
 
     runSimulation(playerFloor, playerRoom, energy, time, score,
                   inventory, inventoryCount, objectives, emergencyTripsLeft,

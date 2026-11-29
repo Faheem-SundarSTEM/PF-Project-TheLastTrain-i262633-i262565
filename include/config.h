@@ -5,6 +5,11 @@
 const int NUM_FLOORS = 5;
 const int ROOMS_PER_FLOOR = 4;
 const int TOTAL_ROOMS = 20;
+// --- Relative file paths ---
+const char* const MAP_FILE_PATH     = "./data/building.txt";
+const char* const INIT_FILE_PATH    = "./data/initial-state.txt";
+const char* const SAVE_FILE_PATH    = "./out/savegame.txt";
+const char* const SUMMARY_FILE_PATH = "./out/game_summary.txt";
 
 // --- Resource Pools ---
 const int MAX_ENERGY = 100;
@@ -18,6 +23,9 @@ const int MAX_INVENTORY_CAPACITY = 10;
 const int MAX_ENTITIES_PER_ROOM = 5;
 const int MAX_NAME_LEN = 32;
 const int MAX_LINE_LEN = 256;
+// --- Emergency lift trips granted by the Emergency Access Card ---
+const int EMERGENCY_TRIPS_GRANTED = 3;
+
 
 // --- Resource Action Costs ---
 const int COST_MOVE_ORDINARY_ENERGY = -2;

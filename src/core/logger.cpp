@@ -1,329 +1,274 @@
-
 #include "logger.h"
+#include "util.h"
+#include "level.h"
 #include <fstream>
 #include <cstring>
-
+#include <cstdlib>
 using namespace std;
+// File persistence for savegame.txt and game_summary.txt using primitive variables
 
+static const char* const SAVE_MAGIC = "THE_LAST_TRAIN_SAVE_V1";
 
-// Save Game State
-bool saveGameStateToFile(const char* filename,
-                         int playerFloor, int playerRoom,
-                         int energy, int time, int score,
-                         const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
-                         const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
-                         const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
-                         const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
-{
-    // Validate basic values
-    if (playerFloor < 0 || playerFloor >= NUM_FLOORS ||
-        playerRoom < 0 || playerRoom >= ROOMS_PER_FLOOR ||
-        energy < 0 || energy > MAX_ENERGY ||
-        time < 0 || time > MAX_TIME ||
-        score < 0 ||
-        inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY ||
-        emergencyTripsLeft < 0)
-    {
-        return false;
-    }
+bool saveGameStateToFile(const char* filename,int playerFloor, int playerRoom,int energy, int time, int score,
+const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
+const bool objectives[NUM_OBJECTIVES], int emergencyTripsLeft,
+const char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+const int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
 
-    // Check room entity counts
-    for (int i = 0; i < NUM_FLOORS; i++)
-    {
-        for (int j = 0; j < ROOMS_PER_FLOOR; j++)
-        {
-            if (entityCounts[i][j] < 0 ||
-                entityCounts[i][j] > MAX_ENTITIES_PER_ROOM)
-            {
+    if (filename == nullptr) return false;
+    if (inventoryCount < 0 || inventoryCount > MAX_INVENTORY_CAPACITY) return false;
+
+    for (int f = 0; f < NUM_FLOORS; f++) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            if (entityCounts[f][r] < 0 ||
+                entityCounts[f][r] > MAX_ENTITIES_PER_ROOM) {
                 return false;
             }
         }
     }
 
-    ofstream fout(filename);
+    ofstream out(filename);
+    if (!out.is_open()) return false;
 
-    if (!fout.is_open())
-    {
-        return false;
+    out << SAVE_MAGIC << "\n";
+    out << "FLOOR: " << playerFloor << "\n";
+    out << "ROOM: " << playerRoom << "\n";
+    out << "ENERGY: " << energy << "\n";
+    out << "TIME: " << time << "\n";
+    out << "SCORE: " << score << "\n";
+    out << "EMERGENCY_TRIPS: " << emergencyTripsLeft << "\n";
+
+    out << "INVENTORY: ";
+    for (int i = 0; i < inventoryCount; i++) out << inventory[i];
+    out << "\n";
+
+    out << "OBJECTIVES: ";
+    for (int i = 0; i < NUM_OBJECTIVES; i++) {
+        out << (objectives[i] ? '1' : '0');
     }
+    out << "\n";
 
-    // Save player position
-    fout << "PLAYER " << playerFloor << " " << playerRoom << endl;
+    for (int f = 0; f < NUM_FLOORS; f++) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            out << "ROOM_ITEMS " << (f + 1) << " " << (r + 1) << ": ";
 
-    // Save resources
-    fout << "RESOURCES " << energy << " "
-         << time << " " << score << endl;
-
-    // Save inventory
-    fout << "INVENTORY " << inventoryCount << endl;
-
-    for (int i = 0; i < inventoryCount; i++)
-    {
-        fout << inventory[i] << " ";
-    }
-
-    fout << endl;
-
-    // Save emergency trips
-    fout << "EMERGENCY " << emergencyTripsLeft << endl;
-
-    // Save objectives
-    fout << "OBJECTIVES" << endl;
-
-    for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
-        fout << objectives[i] << " ";
-    }
-
-    fout << endl;
-
-    // Save room entities
-    fout << "ROOMS" << endl;
-
-    for (int i = 0; i < NUM_FLOORS; i++)
-    {
-        for (int j = 0; j < ROOMS_PER_FLOOR; j++)
-        {
-            fout << "ROOM " << i << " " << j << " "
-                 << entityCounts[i][j] << endl;
-
-            for (int k = 0; k < entityCounts[i][j]; k++)
-            {
-                fout << roomEntities[i][j][k] << " ";
+            for (int e = 0; e < entityCounts[f][r]; e++) {
+                out << roomEntities[f][r][e];
             }
 
-            fout << endl;
+            out << "\n";
         }
     }
 
-    fout.close();
+    out << "END\n";
+    out.flush();
 
-    return fout.good();
+    return out.good();
 }
 
 
-// Load Game State
 bool loadGameStateFromFile(const char* filename,
-                           int& playerFloor, int& playerRoom,
-                           int& energy, int& time, int& score,
-                           char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
-                           bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
-                           char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
-                           int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
-{
-    ifstream fin(filename);
+int& playerFloor, int& playerRoom,
+int& energy, int& time, int& score,
+char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
 
-    if (!fin.is_open())
-    {
-        return false;
-    }
+    if (filename == nullptr) return false;
 
-    // Temporary variables prevent partial changes if loading fails
-    int tempFloor, tempRoom;
-    int tempEnergy, tempTime, tempScore;
-    int tempInventoryCount, tempEmergencyTrips;
+    ifstream in(filename);
+    if (!in.is_open()) return false;
 
-    char tempInventory[MAX_INVENTORY_CAPACITY];
-    bool tempObjectives[NUM_OBJECTIVES];
+    // Temporaries: the caller's state is only touched if the whole file is valid.
+    int tFloor = 0, tRoom = 0, tEnergy = -1, tTime = -1, tScore = -1, tTrips = -1, tInvCount = 0;
 
-    char tempRoomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
-    int tempEntityCounts[NUM_FLOORS][ROOMS_PER_FLOOR];
+    char tInv[MAX_INVENTORY_CAPACITY] = { 0 };
+    bool tObj[NUM_OBJECTIVES] = { false };
 
-    char label[32];
+    char tEnt[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
+    int tCnt[NUM_FLOORS][ROOMS_PER_FLOOR];
+    bool roomSeen[NUM_FLOORS][ROOMS_PER_FLOOR];
 
-    // Initialize temporary room entities
-    for (int i = 0; i < NUM_FLOORS; i++)
-    {
-        for (int j = 0; j < ROOMS_PER_FLOOR; j++)
-        {
-            tempEntityCounts[i][j] = 0;
+    for (int f = 0; f < NUM_FLOORS; f++) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            tCnt[f][r] = 0;
+            roomSeen[f][r] = false;
 
-            for (int k = 0; k < MAX_ENTITIES_PER_ROOM; k++)
-            {
-                tempRoomEntities[i][j][k] = ENT_NONE;
+            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) {
+                tEnt[f][r][e] = ENT_NONE;
             }
         }
     }
 
-    // Read player position
-    if (!(fin >> label) || strcmp(label, "PLAYER") != 0)
-    {
-        fin.close();
-        return false;
-    }
+    char line[MAX_LINE_LEN];
 
-    if (!(fin >> tempFloor >> tempRoom))
-    {
-        fin.close();
-        return false;
-    }
+    in.getline(line, MAX_LINE_LEN);
+    if (in.fail()) return false;
 
-    // Read resources
-    if (!(fin >> label) || strcmp(label, "RESOURCES") != 0)
-    {
-        fin.close();
-        return false;
-    }
+    trimWhitespace(line);
+    if (!stringEquals(line, SAVE_MAGIC)) return false;
 
-    if (!(fin >> tempEnergy >> tempTime >> tempScore))
-    {
-        fin.close();
-        return false;
-    }
+    bool sawEnd = false, sawObj = false, sawInv = false;
+    bool sawFloor = false, sawRoom = false, sawEnergy = false;
+    bool sawTime = false, sawScore = false, sawTrips = false;
 
-    // Read inventory
-    if (!(fin >> label) || strcmp(label, "INVENTORY") != 0)
-    {
-        fin.close();
-        return false;
-    }
+    while (in.getline(line, MAX_LINE_LEN)) {
+        trimWhitespace(line);
 
-    if (!(fin >> tempInventoryCount))
-    {
-        fin.close();
-        return false;
-    }
+        if (line[0] == '\0') continue;
 
-    if (tempInventoryCount < 0 ||
-        tempInventoryCount > MAX_INVENTORY_CAPACITY)
-    {
-        fin.close();
-        return false;
-    }
+        if (stringEquals(line, "END")) {
+            sawEnd = true;
+            break;
+        }
 
-    for (int i = 0; i < tempInventoryCount; i++)
-    {
-        if (!(fin >> tempInventory[i]))
-        {
-            fin.close();
+        char* colon = std::strchr(line, ':');
+        if (colon == nullptr) return false;
+
+        *colon = '\0';
+
+        char* key = line;
+        char* val = colon + 1;
+
+        trimWhitespace(key);
+        trimWhitespace(val);
+
+        if (stringEquals(key, "FLOOR")) {
+            if (sawFloor) return false;
+            tFloor = atoi(val);
+            sawFloor = true;
+        }
+        else if (stringEquals(key, "ROOM")) {
+            if (sawRoom) return false;
+            tRoom = atoi(val);
+            sawRoom = true;
+        }
+        else if (stringEquals(key, "ENERGY")) {
+            if (sawEnergy) return false;
+            tEnergy = atoi(val);
+            sawEnergy = true;
+        }
+        else if (stringEquals(key, "TIME")) {
+            if (sawTime) return false;
+            tTime = atoi(val);
+            sawTime = true;
+        }
+        else if (stringEquals(key, "SCORE")) {
+            if (sawScore) return false;
+            tScore = atoi(val);
+            sawScore = true;
+        }
+        else if (stringEquals(key, "EMERGENCY_TRIPS")) {
+            if (sawTrips) return false;
+            tTrips = atoi(val);
+            sawTrips = true;
+        }
+        else if (stringEquals(key, "INVENTORY")) {
+            if (sawInv) return false;
+
+            int n = (int)strlen(val);
+            if (n > MAX_INVENTORY_CAPACITY) return false;
+
+            for (int i = 0; i < n; i++) {
+                tInv[i] = val[i];
+            }
+
+            tInvCount = n;
+            sawInv = true;
+        }
+        else if (stringEquals(key, "OBJECTIVES")) {
+            if (sawObj) return false;
+
+            if ((int)strlen(val) != NUM_OBJECTIVES) return false;
+
+            for (int i = 0; i < NUM_OBJECTIVES; i++) {
+                if (val[i] != '0' && val[i] != '1') return false;
+                tObj[i] = (val[i] == '1');
+            }
+
+            sawObj = true;
+        }
+        else if (strncmp(key, "ROOM_ITEMS", 10) == 0) {
+            int f = 0, r = 0;
+
+            const char* p = key + 10;
+
+            while (*p == ' ') p++;
+
+            if (*p < '1' || *p > '9') return false;
+            f = *p++ - '0';
+
+            while (*p == ' ') p++;
+
+            if (*p < '1' || *p > '9') return false;
+            r = *p++ - '0';
+
+            while (*p == ' ') p++;
+            if (*p != '\0') return false;
+
+            if (f < 1 || f > NUM_FLOORS ||
+                r < 1 || r > ROOMS_PER_FLOOR) return false;
+
+            if (roomSeen[f - 1][r - 1]) return false;
+
+            int n = (int)strlen(val);
+            if (n > MAX_ENTITIES_PER_ROOM) return false;
+
+            for (int e = 0; e < n; e++) {
+                tEnt[f - 1][r - 1][e] = val[e];
+            }
+
+            tCnt[f - 1][r - 1] = n;
+            roomSeen[f - 1][r - 1] = true;
+        }
+        else {
             return false;
         }
     }
 
-    // Read emergency trips
-    if (!(fin >> label) || strcmp(label, "EMERGENCY") != 0)
-    {
-        fin.close();
-        return false;
-    }
+    // Validate everything before committing
+    if (!sawEnd || !sawObj || !sawInv ||
+        !sawFloor || !sawRoom || !sawEnergy ||
+        !sawTime || !sawScore || !sawTrips) return false;
 
-    if (!(fin >> tempEmergencyTrips))
-    {
-        fin.close();
-        return false;
-    }
+    if (tFloor < 1 || tFloor > NUM_FLOORS ||
+        tRoom < 1 || tRoom > ROOMS_PER_FLOOR) return false;
 
-    // Read objectives
-    if (!(fin >> label) || strcmp(label, "OBJECTIVES") != 0)
-    {
-        fin.close();
-        return false;
-    }
+    if (tEnergy < 0 || tEnergy > MAX_ENERGY ||
+        tTime < 0 || tTime > MAX_TIME) return false;
 
-    for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
-        int value;
+    if (tScore < 0 || tScore > MAX_POSSIBLE_SCORE) return false;
+    if (tTrips < 0 || tTrips > EMERGENCY_TRIPS_GRANTED) return false;
 
-        if (!(fin >> value) || (value != 0 && value != 1))
-        {
-            fin.close();
-            return false;
-        }
-
-        tempObjectives[i] = (value == 1);
-    }
-
-    // Read room entities
-    if (!(fin >> label) || strcmp(label, "ROOMS") != 0)
-    {
-        fin.close();
-        return false;
-    }
-
-    for (int i = 0; i < NUM_FLOORS; i++)
-    {
-        for (int j = 0; j < ROOMS_PER_FLOOR; j++)
-        {
-            int floorNumber, roomNumber, count;
-
-            if (!(fin >> label) || strcmp(label, "ROOM") != 0)
-            {
-                fin.close();
-                return false;
-            }
-
-            if (!(fin >> floorNumber >> roomNumber >> count))
-            {
-                fin.close();
-                return false;
-            }
-
-            if (floorNumber != i || roomNumber != j ||
-                count < 0 || count > MAX_ENTITIES_PER_ROOM)
-            {
-                fin.close();
-                return false;
-            }
-
-            tempEntityCounts[i][j] = count;
-
-            for (int k = 0; k < count; k++)
-            {
-                if (!(fin >> tempRoomEntities[i][j][k]))
-                {
-                    fin.close();
-                    return false;
-                }
-            }
+    for (int f = 0; f < NUM_FLOORS; f++) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            if (!roomSeen[f][r]) return false;
         }
     }
 
-    // Validate remaining values
-    if (tempFloor < 0 || tempFloor >= NUM_FLOORS ||
-        tempRoom < 0 || tempRoom >= ROOMS_PER_FLOOR ||
-        tempEnergy < 0 || tempEnergy > MAX_ENERGY ||
-        tempTime < 0 || tempTime > MAX_TIME ||
-        tempScore < 0 || tempEmergencyTrips < 0)
-    {
-        fin.close();
-        return false;
+    playerFloor = tFloor;
+    playerRoom = tRoom;
+    energy = tEnergy;
+    time = tTime;
+    score = tScore;
+    emergencyTripsLeft = tTrips;
+    inventoryCount = tInvCount;
+
+    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) {
+        inventory[i] = (i < tInvCount) ? tInv[i] : ENT_NONE;
     }
 
-    fin.close();
-
-    // Restore original game variables
-    playerFloor = tempFloor;
-    playerRoom = tempRoom;
-    energy = tempEnergy;
-    time = tempTime;
-    score = tempScore;
-    inventoryCount = tempInventoryCount;
-    emergencyTripsLeft = tempEmergencyTrips;
-
-    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
-    {
-        inventory[i] = ENT_NONE;
+    for (int i = 0; i < NUM_OBJECTIVES; i++) {
+        objectives[i] = tObj[i];
     }
 
-    for (int i = 0; i < tempInventoryCount; i++)
-    {
-        inventory[i] = tempInventory[i];
-    }
+    for (int f = 0; f < NUM_FLOORS; f++) {
+        for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
+            entityCounts[f][r] = tCnt[f][r];
 
-    for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
-        objectives[i] = tempObjectives[i];
-    }
-
-    for (int i = 0; i < NUM_FLOORS; i++)
-    {
-        for (int j = 0; j < ROOMS_PER_FLOOR; j++)
-        {
-            entityCounts[i][j] = tempEntityCounts[i][j];
-
-            for (int k = 0; k < MAX_ENTITIES_PER_ROOM; k++)
-            {
-                roomEntities[i][j][k] = tempRoomEntities[i][j][k];
+            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) {
+                roomEntities[f][r][e] = tEnt[f][r][e];
             }
         }
     }
@@ -332,78 +277,47 @@ bool loadGameStateFromFile(const char* filename,
 }
 
 
-// Write Game Summary Report
+static void writeCheck(std::ofstream& out, const char* label, bool done, int points) {
+    out << " [" << (done ? 'X' : ' ') << "] " << label;
+    if (points > 0) out << " (+" << points << ")";
+    out << "\n";
+}
+
+
 void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
-                            const bool objectives[NUM_OBJECTIVES], bool victory)
-{
-    ofstream fout(filename);
+                            const bool objectives[NUM_OBJECTIVES], bool victory,
+                            int validActions, int rejectedActions) {
+    if (filename == nullptr) return;
+    std::ofstream out(filename);
+    if (!out.is_open()) return;
 
-    if (!fout.is_open())
-    {
-        return;
+    out << "=========================================\n";
+    out << "        THE LAST TRAIN - GAME SUMMARY     \n";
+    out << "=========================================\n";
+    out << "Result            : " << (victory ? "VICTORY" : "DEFEAT") << "\n";
+    if (!victory) {
+        if (remainingEnergy <= 0) out << "Cause             : Energy depleted\n";
+        else if (remainingTime <= 0) out << "Cause             : Time ran out\n";
+        else out << "Cause             : Mission abandoned\n";
     }
-
-    const char* objectiveNames[NUM_OBJECTIVES] =
-    {
-        "Master Key",
-        "Clue 4",
-        "Clue 2",
-        "Clue 7",
-        "Cabinet Unlocked",
-        "Train Key",
-        "Fuse Collected",
-        "Fuse Installed",
-        "Lift Pass",
-        "Lift 2 Active",
-        "Passenger Rescued",
-        "Cat Carrier",
-        "Cat Secured",
-        "Train Prepared",
-        "Mission Won",
-        "Mission Failed"
-    };
-
-    fout << "====================================" << endl;
-    fout << "          THE LAST TRAIN" << endl;
-    fout << "          GAME SUMMARY" << endl;
-    fout << "====================================" << endl;
-
-    // Victory or defeat
-    if (victory)
-    {
-        fout << "STATUS: VICTORY" << endl;
-    }
-    else
-    {
-        fout << "STATUS: DEFEAT" << endl;
-    }
-
-    fout << "FINAL SCORE: " << score << endl;
-    fout << "REMAINING ENERGY: " << remainingEnergy << endl;
-    fout << "REMAINING TIME: " << remainingTime << endl;
-
-    fout << endl;
-    fout << "OBJECTIVE STATUS" << endl;
-    fout << "------------------------------------" << endl;
-
-    for (int i = 0; i < NUM_OBJECTIVES; i++)
-    {
-        fout << objectiveNames[i] << ": ";
-
-        if (objectives[i])
-        {
-            fout << "Completed";
-        }
-        else
-        {
-            fout << "Not Completed";
-        }
-
-        fout << endl;
-    }
-
-    fout << "====================================" << endl;
-
-    fout.close();
+    out << "Final score       : " << score << " / " << MAX_POSSIBLE_SCORE << "\n";
+    out << "Remaining energy  : " << remainingEnergy << "\n";
+    out << "Remaining time    : " << remainingTime << "\n";
+    out << "\nObjective checklist:\n";
+    writeCheck(out, "Master Key collected", objectives[OBJ_MASTER_KEY], SCORE_KEY_COLLECT);
+    writeCheck(out, "Clue digit 4 found", objectives[OBJ_CLUE_4], SCORE_CLUE_FOUND);
+    writeCheck(out, "Clue digit 2 found", objectives[OBJ_CLUE_2], SCORE_CLUE_FOUND);
+    writeCheck(out, "Clue digit 7 found", objectives[OBJ_CLUE_7], SCORE_CLUE_FOUND);
+    writeCheck(out, "Cabinet unlocked (427)", objectives[OBJ_CABINET_UNLOCKED], SCORE_CABINET_UNLOCK);
+    writeCheck(out, "Train Key acquired", objectives[OBJ_TRAIN_KEY], SCORE_TRAIN_KEY);
+    writeCheck(out, "Passenger rescued", objectives[OBJ_PASSENGER_RESCUED], SCORE_RESCUE_PASSENGER);
+    writeCheck(out, "Cat secured", objectives[OBJ_CAT_SECURED], SCORE_SECURE_CAT);
+    writeCheck(out, "Fuse installed", objectives[OBJ_FUSE_INSTALLED], SCORE_INSTALL_FUSE);
+    writeCheck(out, "Lift Pass collected", objectives[OBJ_LIFT_PASS], SCORE_LIFT_PASS);
+    writeCheck(out, "Train prepared & boarded", objectives[OBJ_TRAIN_PREPARED], SCORE_PREPARE_TRAIN);
+    writeCheck(out, "Full mission victory bonus", objectives[OBJ_MISSION_WON], SCORE_MISSION_VICTORY);
+    out << "\nSession audit:\n";
+    out << "  Valid (charged) actions : " << validActions << "\n";
+    out << "  Rejected actions        : " << rejectedActions << "\n";
 }
